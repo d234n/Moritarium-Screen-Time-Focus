@@ -1,15 +1,23 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Kunci Tanda Tangan Aplikasi (Keystore)
+*.jks
+*.keystore
+
+# Kredensial Lokal & Environment
 local.properties
+*.env
+
+# Folder Build & Cache Gradle
+.gradle/
+build/
+app/build/
+app/release/
+.cxx/
+
+# File Installer APK / App Bundle (Unggah lewat GitHub Releases, bukan di repo kode)
+*.apk
+*.aab
+
+# File Sistem Operasi & IDE Sementara
+.DS_Store
+Thumbs.db
+*.iml
