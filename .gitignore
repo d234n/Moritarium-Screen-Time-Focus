@@ -13,7 +13,7 @@ app/build/
 app/release/
 .cxx/
 
-# File Installer APK / App Bundle (Unggah lewat GitHub Releases, bukan di repo kode)
+# File Installer APK / App Bundle
 *.apk
 *.aab
 
