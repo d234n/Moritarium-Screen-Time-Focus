@@ -10,12 +10,22 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
@@ -71,7 +81,7 @@ fun syncShieldCacheToPrefs(context: Context, list: List<ShieldedApp>) {
     prefs.edit().putString("cached_shields_raw", serialized).apply()
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ShieldScreen(
     isDarkTheme: Boolean,
@@ -111,7 +121,8 @@ fun ShieldScreen(
     }
 
     val bgColor = if (isDarkTheme) BgDark else BgLight
-    val cardColor = if (isDarkTheme) Color(0xFF252A35) else Color.White
+    val cardColor = if (isDarkTheme) BgDark else BgLight
+    val outlineColor = if (isDarkTheme) Color14 else ColorLightGray
     val textDark = if (isDarkTheme) Color.White else ColorDarkGray
     val textGray = ColorGray
 
@@ -228,148 +239,280 @@ fun ShieldScreen(
         )
     }
 
-    Column(Modifier.fillMaxSize().background(bgColor).statusBarsPadding().padding(16.dp)) {
-        Text(
-            "Shield",
-            color = textDark,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-
-        // Kartu peringatan jika izin "Tampilkan di atas aplikasi lain" belum aktif
-        if (!hasOverlayPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Spacer(Modifier.height(16.dp))
-            Card(
-                colors = CardDefaults.cardColors(containerColor = ColorAccentRed.copy(alpha = 0.12f)),
-                shape = RoundedCornerShape(14.dp),
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(bgColor)
+            .statusBarsPadding()
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Header "Shield" + Garis Pemisah
+            Text(
+                text = "Shield",
+                color = textDark,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
-                        val intent = Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:${context.packageName}")
-                        )
-                        context.startActivity(intent)
-                    }
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Warning,
-                        contentDescription = "Permission Warning",
-                        tint = ColorAccentRed,
-                        modifier = Modifier.size(28.dp)
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = if (isEnglish) "Overlay Permission Required" else "Izin Tampil di Atas Aplikasi Belum Aktif",
-                            color = ColorAccentRed,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = if (isEnglish) {
-                                "Tap here to allow Moritarium to block apps automatically when time runs out."
-                            } else {
-                                "Ketuk di sini agar Moritarium bisa menutup aplikasi otomatis saat batas waktu habis."
-                            },
-                            color = textDark,
-                            fontSize = 11.sp
-                        )
-                    }
-                }
-            }
-        }
+                    .padding(vertical = 14.dp),
+                textAlign = TextAlign.Center
+            )
+            HorizontalDivider(thickness = 1.dp, color = outlineColor)
 
-        Spacer(Modifier.height(16.dp))
-        Card(
-            colors = CardDefaults.cardColors(containerColor = cardColor),
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth().weight(1f)
-        ) {
-            Column {
-                Box(Modifier.fillMaxWidth().background(BrandColor).padding(16.dp)) {
-                    Text("Active Shields", color = Color.White, fontWeight = FontWeight.Bold)
+            // Seluruh konten di bawah header ikut di-scroll bersama-sama
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp)
+            ) {
+                if (!hasOverlayPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = ColorAccentRed.copy(alpha = 0.12f)),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                val intent = Intent(
+                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:${context.packageName}")
+                                )
+                                context.startActivity(intent)
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = "Permission Warning",
+                                tint = ColorAccentRed,
+                                modifier = Modifier.size(28.dp)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isEnglish) "Overlay Permission Required" else "Izin Tampil di Atas Aplikasi Belum Aktif",
+                                    color = ColorAccentRed,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = if (isEnglish) {
+                                        "Tap here to allow Moritarium to block apps automatically when time runs out."
+                                    } else {
+                                        "Ketuk di sini agar Moritarium bisa menutup aplikasi otomatis saat batas waktu habis."
+                                    },
+                                    color = textDark,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
                 }
-                when {
-                    isLoadingShields -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = BrandColor)
+
+                // Kartu Active Shields
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = cardColor),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, outlineColor),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(BrandColor)
+                                .padding(horizontal = 18.dp, vertical = 14.dp)
+                        ) {
+                            Text(
+                                "Active Shields",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            )
                         }
-                    }
-                    activeShields.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(if (isEnglish) "No apps shielded." else "Belum ada aplikasi.", color = textGray)
-                        }
-                    }
-                    else -> {
-                        LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
-                            items(activeShields) { shield ->
-                                val isLocked = shield.isLockedByStrictMode(isStrictModeActive)
-                                Row(
-                                    Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                        when {
+                            isLoadingShields -> {
+                                Box(
+                                    Modifier.fillMaxWidth().height(200.dp),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    if (shield.iconBitmap != null) {
-                                        Image(
-                                            BitmapPainter(shield.iconBitmap.asImageBitmap()),
-                                            shield.appName,
-                                            Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
-                                        )
-                                    }
-                                    Spacer(Modifier.width(12.dp))
-                                    Column(Modifier.weight(1f)) {
-                                        Text(shield.appName, color = textDark, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                        Text("${shield.limitMinutes}m limit • ${shield.usedMinutes}m used", color = textGray, fontSize = 11.sp)
-                                    }
-                                    Text("${shield.remainingPercentage}%", color = textDark, fontWeight = FontWeight.Bold)
-                                    IconButton(onClick = {
-                                        if (isLocked) {
-                                            Toast.makeText(
-                                                context,
-                                                "Terkunci oleh Strict Mode (pemakaian sudah ≥ 50%)",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        } else {
-                                            editingShield = shield
-                                            editLimitText = shield.limitMinutes.toString()
+                                    CircularProgressIndicator(color = BrandColor)
+                                }
+                            }
+
+                            activeShields.isEmpty() -> {
+                                Box(
+                                    Modifier.fillMaxWidth().height(200.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        if (isEnglish) "No apps shielded." else "Belum ada aplikasi.",
+                                        color = textGray
+                                    )
+                                }
+                            }
+
+                            else -> {
+                                Column(
+                                    Modifier.fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                                ) {
+                                    activeShields.forEachIndexed { index, shield ->
+                                        val isLocked =
+                                            shield.isLockedByStrictMode(isStrictModeActive)
+                                        val remMins =
+                                            (shield.limitMinutes - shield.usedMinutes).coerceAtLeast(
+                                                0
+                                            )
+                                        val limitStr =
+                                            if (shield.limitMinutes >= 60) "${shield.limitMinutes / 60}h ${shield.limitMinutes % 60}m" else "${shield.limitMinutes}m"
+                                        val leftStr =
+                                            if (remMins >= 60) "${remMins / 60}h ${remMins % 60}m" else "${remMins}m"
+
+                                        Row(
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            if (shield.iconBitmap != null) {
+                                                Image(
+                                                    BitmapPainter(shield.iconBitmap.asImageBitmap()),
+                                                    shield.appName,
+                                                    Modifier.size(44.dp)
+                                                        .clip(RoundedCornerShape(10.dp))
+                                                )
+                                            }
+                                            Spacer(Modifier.width(12.dp))
+                                            Column(Modifier.weight(1f)) {
+                                                Text(
+                                                    text = shield.appName,
+                                                    color = textDark,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 14.sp,
+                                                    maxLines = 1,
+                                                    softWrap = false,
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                                        .drawWithContent {
+                                                            drawContent()
+                                                            drawRect(
+                                                                brush = Brush.horizontalGradient(
+                                                                    0.0f to Color.Transparent,
+                                                                    0.04f to Color.Black,
+                                                                    0.92f to Color.Black,
+                                                                    1.0f to Color.Transparent
+                                                                ),
+                                                                blendMode = BlendMode.DstIn
+                                                            )
+                                                        }
+                                                        .basicMarquee(
+                                                            iterations = Int.MAX_VALUE,
+                                                            delayMillis = 2000,
+                                                            initialDelayMillis = 1500,
+                                                            velocity = 30.dp
+                                                        )
+                                                )
+                                                Text(
+                                                    "$limitStr limit/day",
+                                                    color = textGray,
+                                                    fontSize = 11.sp
+                                                )
+                                                Text(
+                                                    "$leftStr Left",
+                                                    color = BrandColor,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                            }
+                                            Text(
+                                                "${shield.remainingPercentage}%",
+                                                color = textDark,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 18.sp
+                                            )
+                                            Spacer(Modifier.width(12.dp))
+                                            Surface(
+                                                onClick = {
+                                                    if (isLocked) {
+                                                        Toast.makeText(
+                                                            context,
+                                                            "Terkunci oleh Strict Mode (pemakaian sudah ≥ 50%)",
+                                                            Toast.LENGTH_SHORT
+                                                        ).show()
+                                                    } else {
+                                                        editingShield = shield
+                                                        editLimitText =
+                                                            shield.limitMinutes.toString()
+                                                    }
+                                                },
+                                                shape = RoundedCornerShape(10.dp),
+                                                color = Color.Transparent,
+                                                border = BorderStroke(1.dp, outlineColor),
+                                                modifier = Modifier.width(54.dp).height(36.dp)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.Edit,
+                                                        contentDescription = "Edit",
+                                                        tint = if (isLocked) ColorAccentRed else textGray,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                }
+                                            }
                                         }
-                                    }) {
-                                        Icon(
-                                            imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.Edit,
-                                            contentDescription = "Edit",
-                                            tint = if (isLocked) ColorAccentRed else textGray
-                                        )
+                                        if (index < activeShields.lastIndex) {
+                                            HorizontalDivider(color = outlineColor)
+                                        }
                                     }
                                 }
-                                HorizontalDivider(color = ColorLightGray.copy(alpha = 0.3f))
                             }
                         }
                     }
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
+
+        // Efek fade lembut di belakang & atas tombol "Add Shield"
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(110.dp)
+                .background(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, bgColor.copy(alpha = 0.9f), bgColor)
+                    )
+                )
+        )
+
+        // Tombol "Add Shield" melayang di atas gradien
         Button(
             onClick = { showAppSelector = true },
-            modifier = Modifier.fillMaxWidth().height(50.dp),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .height(52.dp),
             colors = ButtonDefaults.buttonColors(containerColor = BrandColor),
-            shape = RoundedCornerShape(12.dp)
-        ) { Text("Add Shield", fontWeight = FontWeight.Bold) }
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Text("Add Shield", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        }
     }
 
     if (showAppSelector) {
         ModalBottomSheet(
             onDismissRequest = { showAppSelector = false },
-            containerColor = if (isDarkTheme) Color(0xFF1E2128) else Color.White
+            containerColor = bgColor
         ) {
-            Column(Modifier.padding(16.dp).fillMaxHeight(0.9f)) {
+        Column(Modifier.padding(16.dp).fillMaxHeight(0.9f)) {
                 Text("Select An App", color = textDark, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Spacer(Modifier.height(16.dp))
                 OutlinedTextField(

@@ -2,6 +2,7 @@ package com.project.moritarium
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -51,15 +52,16 @@ fun StreakScreen(
     val treeOptions = listOf(R.drawable.ic_tree, R.drawable.ic_banyan, R.drawable.ic_pine)
     val randomHeaderTree by remember { mutableStateOf(treeOptions.random()) }
 
-    val cardColor by animateColorAsState(if (isDarkTheme) Color(0xFF252A35) else Color.White, label = "card")
+    val cardColor by animateColorAsState(if (isDarkTheme) BgDark else BgLight, label = "card")
+    val outlineColor by animateColorAsState(if (isDarkTheme) Color14 else ColorLightGray, label = "outline")
     val textDark by animateColorAsState(if (isDarkTheme) Color.White else ColorDarkGray, label = "text")
     val textGray by animateColorAsState(if (isDarkTheme) Color(0xFFB0BEC5) else ColorGray, label = "textGray")
     val bgColor by animateColorAsState(if (isDarkTheme) BgDark else BgLight, label = "bg")
     val gradientBrush = Brush.verticalGradient(
-        if (isDarkTheme) listOf(TreeGreen, BgDark, BgDark)
-        else listOf(TreeGreen, Color(0xFFE8F5E9), BgLight),
+        if (isDarkTheme) listOf(TreeGreen, Color(0xFF1B3B1A), BgDark)
+        else listOf(TreeGreen, Color(0xFF66C74D), BgLight),
         startY = 0f,
-        endY = 1200f
+        endY = 1450f
     )
 
     // Evaluasi hari-hari sebelumnya & muat data Forest Calendar dari Supabase
@@ -184,7 +186,8 @@ fun StreakScreen(
             // Kartu Ringkasan Total Pohon Tumbuh
             Card(
                 colors = CardDefaults.cardColors(containerColor = cardColor),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, outlineColor),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -197,38 +200,38 @@ fun StreakScreen(
                             "$displayedTotalTrees",
                             color = TreeGreen,
                             fontSize = 64.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.Black,
                             lineHeight = 64.sp
                         )
                         Text(
                             if (isEnglish) "trees grown!" else "pohon tumbuh!",
                             color = TreeGreen,
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.ExtraBold
                         )
                     }
                     Image(painterResource(randomHeaderTree), "Tree", Modifier.size(100.dp))
                 }
             }
 
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(28.dp))
 
             Text(
                 "Forest Calendar",
-                color = if (isDarkTheme) Color.White else TreeGreen,
+                color = Color.White,
                 fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.ExtraBold
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
 
-            // Kartu Kalender Bulanan
             Card(
                 colors = CardDefaults.cardColors(containerColor = cardColor),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, outlineColor),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(Modifier.padding(16.dp)) {
+            Column(Modifier.padding(16.dp)) {
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.Center,

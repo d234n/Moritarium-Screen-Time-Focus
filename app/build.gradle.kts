@@ -20,12 +20,12 @@ android {
 
     defaultConfig {
         applicationId = "com.project.moritarium"
-        minSdk = 30
-        targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 2              // Naikkan dari 1 menjadi 2
+        versionName = "0.2-beta"     // Versi baru
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField(
             "String",

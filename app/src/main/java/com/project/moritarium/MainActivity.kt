@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -39,7 +40,11 @@ import kotlinx.coroutines.launch
 
 val NunitoFont = FontFamily(
     Font(R.font.nunito_regular, FontWeight.Normal),
-    Font(R.font.nunito_bold, FontWeight.Bold)
+    Font(R.font.nunito_medium, FontWeight.Medium),
+    Font(R.font.nunito_semibold, FontWeight.SemiBold),
+    Font(R.font.nunito_bold, FontWeight.Bold),
+    Font(R.font.nunito_extrabold, FontWeight.ExtraBold),
+    Font(R.font.nunito_black, FontWeight.Black)
 )
 
 val DefaultTypography = Typography()
@@ -65,7 +70,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SupabaseManager.client.handleDeeplinks(intent)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
 
         setContent {
             val sessionStatus by SupabaseManager.client.auth.sessionStatus.collectAsState()
@@ -201,14 +209,15 @@ class MainActivity : ComponentActivity() {
                         val profile = currentUserProfile!!
                         val navController = rememberNavController()
                         Scaffold(
+                            contentWindowInsets = WindowInsets(0.dp),
                             bottomBar = { CustomBottomNavBar(navController = navController, isDarkTheme = isDarkTheme) }
                         ) { innerPadding ->
                             NavHost(
                                 navController = navController,
                                 startDestination = "dashboard",
-                                modifier = Modifier.padding(innerPadding)
+                                modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
                             ) {
-                                composable("dashboard") {
+                            composable("dashboard") {
                                     DashboardScreen(
                                         isDarkTheme = isDarkTheme,
                                         isEnglish = isEnglish,
@@ -345,71 +354,42 @@ class MainActivity : ComponentActivity() {
 fun CustomBottomNavBar(navController: NavHostController, isDarkTheme: Boolean) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val bgColor = if (isDarkTheme) Color(0xFF1E2128) else Color.White
-    val navItemModifier = Modifier.padding(vertical = 4.dp)
+    val bgColor = if (isDarkTheme) BgDark else BgLight
+    val outlineColor = if (isDarkTheme) Color14 else ColorLightGray
     val itemColors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent)
 
-    NavigationBar(containerColor = bgColor, tonalElevation = 0.dp, modifier = Modifier.height(65.dp)) {
-        val homeSelected = currentRoute == "dashboard"
-        NavigationBarItem(
-            icon = {
-                Icon(
-                    painterResource(id = R.drawable.home),
-                    "Home",
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(26.dp).alpha(if (homeSelected) 1f else 0.5f)
-                )
-            },
-            selected = homeSelected,
-            onClick = { navigateToTab(navController, "dashboard") },
-            modifier = navItemModifier,
-            colors = itemColors
-        )
-        val blockerSelected = currentRoute == "blocker"
-        NavigationBarItem(
-            icon = {
-                Icon(
-                    painterResource(id = if (blockerSelected) R.drawable.lock_closed else R.drawable.lock_open),
-                    "Blocker",
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(26.dp).alpha(if (blockerSelected) 1f else 0.5f)
-                )
-            },
-            selected = blockerSelected,
-            onClick = { navigateToTab(navController, "blocker") },
-            modifier = navItemModifier,
-            colors = itemColors
-        )
-        val shieldSelected = currentRoute == "shield"
-        NavigationBarItem(
-            icon = {
-                Icon(
-                    painterResource(id = R.drawable.shield),
-                    "Shield",
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(26.dp).alpha(if (shieldSelected) 1f else 0.5f)
-                )
-            },
-            selected = shieldSelected,
-            onClick = { navigateToTab(navController, "shield") },
-            modifier = navItemModifier,
-            colors = itemColors
-        )
-        val shopSelected = currentRoute == "shop"
-        NavigationBarItem(
-            icon = {
-                Icon(
-                    painterResource(id = R.drawable.store),
-                    "Shop",
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(26.dp).alpha(if (shopSelected) 1f else 0.5f)
-                )
-            },
-            selected = shopSelected,
-            onClick = { navigateToTab(navController, "shop") },
-            modifier = navItemModifier,
-            colors = itemColors
-        )
+    Column(modifier = Modifier.background(bgColor).navigationBarsPadding()) {
+    HorizontalDivider(thickness = 1.dp, color = outlineColor)
+        NavigationBar(
+            containerColor = bgColor,
+            tonalElevation = 0.dp,
+            modifier = Modifier.height(68.dp)
+        ) {
+            NavigationBarItem(
+                icon = { Icon(painterResource(id = R.drawable.home), "Home", tint = Color.Unspecified, modifier = Modifier.size(30.dp)) },
+                selected = currentRoute == "dashboard",
+                onClick = { navigateToTab(navController, "dashboard") },
+                colors = itemColors
+            )
+            NavigationBarItem(
+                icon = { Icon(painterResource(id = R.drawable.lock_closed), "Blocker", tint = Color.Unspecified, modifier = Modifier.size(30.dp)) },
+                selected = currentRoute == "blocker",
+                onClick = { navigateToTab(navController, "blocker") },
+                colors = itemColors
+            )
+            NavigationBarItem(
+                icon = { Icon(painterResource(id = R.drawable.shield), "Shield", tint = Color.Unspecified, modifier = Modifier.size(30.dp)) },
+                selected = currentRoute == "shield",
+                onClick = { navigateToTab(navController, "shield") },
+                colors = itemColors
+            )
+            NavigationBarItem(
+                icon = { Icon(painterResource(id = R.drawable.store), "Shop", tint = Color.Unspecified, modifier = Modifier.size(30.dp)) },
+                selected = currentRoute == "shop",
+                onClick = { navigateToTab(navController, "shop") },
+                colors = itemColors
+            )
+        }
     }
 }
 

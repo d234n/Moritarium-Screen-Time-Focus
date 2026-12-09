@@ -2,6 +2,7 @@ package com.project.moritarium
 
 import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,7 +59,8 @@ fun ShopScreen(
     var isProcessingPayment by remember { mutableStateOf(false) }
 
     val bgColor = if (isDarkTheme) BgDark else BgLight
-    val cardColor = if (isDarkTheme) Color(0xFF252A35) else Color.White
+    val cardColor = if (isDarkTheme) BgDark else BgLight
+    val outlineColor = if (isDarkTheme) Color14 else ColorLightGray
     val textDark = if (isDarkTheme) Color.White else ColorDarkGray
     val textGray = if (isDarkTheme) Color(0xFFB0BEC5) else ColorGray
     val todayDateStr = remember { LocalDate.now().toString() }
@@ -241,10 +243,11 @@ fun ShopScreen(
         Card(
             colors = CardDefaults.cardColors(containerColor = cardColor),
             shape = RoundedCornerShape(24.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+            border = BorderStroke(1.dp, outlineColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
+        Column(
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

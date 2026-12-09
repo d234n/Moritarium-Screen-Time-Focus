@@ -21,6 +21,8 @@ import androidx.compose.ui.window.Dialog
 import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.launch
 import java.time.Instant
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 
 @Composable
 fun AntiDistractionScreen(
@@ -34,15 +36,22 @@ fun AntiDistractionScreen(
     var showActivateDialog by remember { mutableStateOf(false) }
     var showDeactivateDialog by remember { mutableStateOf(false) }
     var isUpdating by remember { mutableStateOf(false) }
-
+    val bgMain = if (isDarkTheme) BgDark else BgLight
+    val outlineColor = if (isDarkTheme) Color14 else ColorLightGray
     val gradientBrush = Brush.verticalGradient(
-        if (isDarkTheme) listOf(Color(0xFF1A4BFF), Color(0xFF252A35), BgDark)
-        else listOf(Color(0xFF1A4BFF), Color(0xFFB0C4FF), Color.White),
-        0f, 1200f
+        colors = if (isDarkTheme) listOf(BrandColor, Color13, BgDark)
+        else listOf(BrandColor, ColorBlueLight, BgLight),
+        startY = 0f,
+        endY = 1350f
     )
-    val textColor = if (isDarkTheme) Color.White else Color(0xFF1E1E1E)
-    val subtitleColor = if (isDarkTheme) Color(0xFFB0BEC5) else Color(0xFF757575)
-    val buttonColor = Color(0xFF1A4BFF)
+    val headingColor = if (isDarkTheme) Color.White else ColorDarkGray
+    val subtitleColor = ColorGray
+    val lockDrawable = when {
+        showActivateDialog -> R.drawable.lock_closed
+        showDeactivateDialog -> R.drawable.lock_open
+        isStrictModeActive -> R.drawable.lock_closed
+        else -> R.drawable.lock_open
+    }
 
     fun updateStrictModeInCloud(newState: Boolean) {
         isUpdating = true
@@ -65,124 +74,96 @@ fun AntiDistractionScreen(
 
     Box(Modifier.fillMaxSize().background(gradientBrush)) {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().padding(24.dp),
+            Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                "Strict Mode",
-                color = Color.White,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 16.dp)
-            )
-            Spacer(Modifier.weight(0.2f))
-            Icon(
-                if (isStrictModeActive) Icons.Default.Lock else Icons.Default.LockOpen,
-                "Lock",
-                tint = Color(0xFF1A4BFF),
-                modifier = Modifier.size(140.dp)
-            )
-            Spacer(Modifier.weight(0.2f))
-            Text(
-                if (isStrictModeActive) "Active"
-                else (if (isEnglish) "Make room for what\nmatters" else "Beri ruang untuk\nhal penting"),
-                color = if (isStrictModeActive) textColor else Color.White,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.ExtraBold,
-                textAlign = TextAlign.Center
-            )
-            if (!isStrictModeActive) {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    if (isEnglish) "Keep distractions away." else "Jauhkan gangguan.",
-                    color = Color.White.copy(alpha = 0.8f),
-                    fontSize = 12.sp,
-                    textAlign = TextAlign.Center
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            if (isStrictModeActive) {
-                OutlinedButton(
-                    onClick = { showDeactivateDialog = true },
-                    enabled = !isUpdating,
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, subtitleColor)
-                ) {
-                    Text("Deactivate", color = subtitleColor, fontWeight = FontWeight.Bold)
-                }
-            } else {
-                Button(
-                    onClick = { showActivateDialog = true },
-                    enabled = !isUpdating,
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = buttonColor),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Activate Lock", fontWeight = FontWeight.Bold)
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-        }
+            Text("Strict Mode", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+            Spacer(Modifier.weight(0.35f))
+            Image(painterResource(id = lockDrawable), "Lock", modifier = Modifier.size(165.dp))
+            Spacer(Modifier.weight(0.25f))
 
-        if (showActivateDialog) Dialog({ showActivateDialog = false }) {
-            Card(shape = RoundedCornerShape(24.dp)) {
-                Column(Modifier.padding(24.dp)) {
-                    Text(
-                        "Ready to lock?",
-                        color = ColorDarkGray,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(24.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button(
-                            onClick = {
-                                showActivateDialog = false
-                                updateStrictModeInCloud(true)
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = buttonColor)
-                        ) { Text("Ya", fontSize = 12.sp) }
-                        OutlinedButton(
-                            onClick = { showActivateDialog = false },
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Tidak", color = ColorDarkGray, fontSize = 12.sp) }
+            when {
+                showActivateDialog -> {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = bgMain),
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, outlineColor),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(if (isEnglish) "Ready to lock?" else "Siap mengunci?", color = headingColor, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.height(20.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Button(
+                                    onClick = { showActivateDialog = false; updateStrictModeInCloud(true) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = BrandColor),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1.3f).height(48.dp)
+                                ) { Text(if (isEnglish) "Yes, activate it" else "Ya, aktifkan", fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                                OutlinedButton(
+                                    onClick = { showActivateDialog = false },
+                                    border = BorderStroke(1.dp, outlineColor),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1f).height(48.dp)
+                                ) { Text(if (isEnglish) "No" else "Tidak", color = subtitleColor, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                            }
+                        }
                     }
                 }
-            }
-        }
-
-        if (showDeactivateDialog) Dialog({ showDeactivateDialog = false }) {
-            Card(shape = RoundedCornerShape(24.dp)) {
-                Column(Modifier.padding(24.dp)) {
-                    Text(
-                        "Turn off?",
-                        color = ColorDarkGray,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(24.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                showDeactivateDialog = false
-                                updateStrictModeInCloud(false)
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Ya", color = ColorDarkGray, fontSize = 12.sp) }
-                        Button(
-                            onClick = { showDeactivateDialog = false },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = buttonColor)
-                        ) { Text("Tidak", fontSize = 12.sp) }
+                showDeactivateDialog -> {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = bgMain),
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, outlineColor),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(if (isEnglish) "Turn off Strict\nMode?" else "Matikan Strict\nMode?", color = headingColor, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(20.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                OutlinedButton(
+                                    onClick = { showDeactivateDialog = false; updateStrictModeInCloud(false) },
+                                    border = BorderStroke(1.dp, outlineColor),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1.3f).height(48.dp)
+                                ) { Text(if (isEnglish) "Yes, turn off" else "Ya, matikan", color = subtitleColor, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                                Button(
+                                    onClick = { showDeactivateDialog = false },
+                                    colors = ButtonDefaults.buttonColors(containerColor = BrandColor),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1f).height(48.dp)
+                                ) { Text(if (isEnglish) "No" else "Tidak", fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                            }
+                        }
                     }
                 }
+                isStrictModeActive -> {
+                    Text("Active", color = headingColor, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                    Spacer(Modifier.weight(0.55f))
+                    OutlinedButton(
+                        onClick = { showDeactivateDialog = true },
+                        enabled = !isUpdating,
+                        border = BorderStroke(1.dp, outlineColor),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = bgMain),
+                        modifier = Modifier.fillMaxWidth().height(52.dp)
+                    ) { Text("Deactivate", color = subtitleColor, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                }
+                else -> {
+                    Text(if (isEnglish) "Make room for what\nmatters" else "Beri ruang untuk\nhal penting", color = headingColor, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 34.sp, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(12.dp))
+                    Text(if (isEnglish) "Keep distractions away and give your\nattention to what matters most." else "Jauhkan gangguan dan berikan perhatianmu\npada hal yang paling utama.", color = subtitleColor, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
+                    Spacer(Modifier.weight(0.45f))
+                    Button(
+                        onClick = { showActivateDialog = true },
+                        enabled = !isUpdating,
+                        colors = ButtonDefaults.buttonColors(containerColor = BrandColor),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth().height(52.dp)
+                    ) { Text("Activate Lock", fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                }
             }
+            Spacer(Modifier.height(12.dp))
         }
     }
 }

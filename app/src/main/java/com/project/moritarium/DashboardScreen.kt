@@ -150,7 +150,8 @@ fun DashboardScreen(
     }
 
     val bgColor by animateColorAsState(if (isDarkTheme) BgDark else BgLight, label = "bg")
-    val cardColor by animateColorAsState(if (isDarkTheme) Color(0xFF252A35) else BgLight, label = "card")
+    val cardColor by animateColorAsState(if (isDarkTheme) BgDark else BgLight, label = "card")
+    val outlineColor by animateColorAsState(if (isDarkTheme) Color14 else ColorLightGray, label = "outline")
     val textDark by animateColorAsState(if (isDarkTheme) Color.White else ColorDarkGray, label = "text")
     val chartInactive by animateColorAsState(if (isDarkTheme) Color(0xFF8FA3C0) else ColorBlueLight, label = "chart")
     val trackColor by animateColorAsState(if (isDarkTheme) Color(0xFF34495E).copy(alpha = 0.5f) else ColorLightGray.copy(alpha = 0.5f), label = "track")
@@ -196,8 +197,8 @@ fun DashboardScreen(
                     else -> Text("👤", fontSize = 24.sp)
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(cardColor).clickable { onStreakClick() }.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                Image(painterResource(R.drawable.ic_tree), "Tree", Modifier.size(24.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clip(RoundedCornerShape(16.dp)).border(1.dp, outlineColor, RoundedCornerShape(16.dp)).background(cardColor).clickable { onStreakClick() }.padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Image(painterResource(R.drawable.ic_tree), "Tree", Modifier.size(24.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("$totalTrees", color = textDark, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
@@ -205,8 +206,8 @@ fun DashboardScreen(
 
         Spacer(Modifier.height(24.dp))
 
-        Card(colors = CardDefaults.cardColors(containerColor = cardColor), shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = cardColor), shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, outlineColor), elevation = CardDefaults.cardElevation(defaultElevation = 0.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
                         Text("Your Screen Time Today", color = textGray, fontSize = 12.sp)
@@ -264,8 +265,8 @@ fun DashboardScreen(
 
         Spacer(Modifier.height(24.dp))
 
-        Card(colors = CardDefaults.cardColors(containerColor = cardColor), shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
-            Column {
+        Card(colors = CardDefaults.cardColors(containerColor = cardColor), shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, outlineColor), modifier = Modifier.fillMaxWidth()) {
+        Column {
                 Box(Modifier.fillMaxWidth().background(BrandColor).padding(16.dp)) { Text("Most Used Apps", color = Color.White, fontWeight = FontWeight.Bold) }
                 Column(Modifier.padding(16.dp)) {
                     (if (isExpandedApps) topApps else topApps.take(3)).forEach { app ->

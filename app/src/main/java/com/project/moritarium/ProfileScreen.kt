@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -63,7 +64,8 @@ fun ProfileScreen(
     var isUploadingAvatar by remember { mutableStateOf(false) }
 
     val bgColor by animateColorAsState(if (isDarkTheme) BgDark else BgLight, label = "bg")
-    val cardColor by animateColorAsState(if (isDarkTheme) Color(0xFF252A35) else BgLight, label = "card")
+    val cardColor by animateColorAsState(if (isDarkTheme) BgDark else BgLight, label = "card")
+    val outlineColor by animateColorAsState(if (isDarkTheme) Color14 else ColorLightGray, label = "outline")
     val textDark by animateColorAsState(if (isDarkTheme) Color.White else ColorDarkGray, label = "text")
     val textGray by animateColorAsState(if (isDarkTheme) Color(0xFFB0BEC5) else ColorGray, label = "textGray")
 
@@ -271,8 +273,8 @@ fun ProfileScreen(
                 Icon(Icons.Default.Edit, "Edit", tint = BrandColor, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.height(24.dp))
-            Card(colors = CardDefaults.cardColors(containerColor = cardColor), shape = RoundedCornerShape(16.dp), elevation = CardDefaults.cardElevation(4.dp), modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Card(colors = CardDefaults.cardColors(containerColor = cardColor), shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, outlineColor), elevation = CardDefaults.cardElevation(0.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Image(painterResource(R.drawable.ic_tree), "Tree", Modifier.size(32.dp))
                     Spacer(Modifier.width(12.dp))
                     Text("$totalTrees pohon", color = textDark, fontSize = 18.sp, fontWeight = FontWeight.Bold)
