@@ -9,7 +9,7 @@
 Get the latest pre-release APK directly from the **[GitHub Releases](../../releases/latest)** page:
 1. Open the **[Latest Release](../../releases/latest)** page.
 2. Under the **Assets** section, download the `.apk` file.
-3. Install it on your Android device (Android 8.0 or higher; Android 11+ recommended) and grant the required permissions.
+3. Install it on your Android device (Android 11 or higher; Android 13+ recommended) and grant the required permissions.
 
 ---
 
